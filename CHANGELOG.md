@@ -5,6 +5,8 @@
 - Quality scale self-assessment (`quality_scale.yaml`) and the
   `ha-quality-scale-verify` Claude Code skill, adapted from Home Assistant
   Core.
+  Bronze and Silver rules are met (self-assessment; custom integrations
+  get no official tier).
 - Fix: no snapshot was written after a Home Assistant restart when an
   entity had no value yet (`unavailable`, `unknown` or not created yet),
   which is the normal case at start. The marker now goes on the entity's
