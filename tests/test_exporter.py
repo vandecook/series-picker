@@ -220,3 +220,32 @@ async def test_stop_during_write_keeps_the_batch() -> None:
     assert calls == [[0, 1], [0, 1, 2]]
     assert exp.queue_size == 0
     assert exp.stats.written == 3
+
+
+async def test_stop_gives_up_when_the_final_write_hangs(caplog) -> None:
+    """A final flush that does not finish in time keeps the points and warns."""
+
+    async def hanging_writer(points) -> None:
+        await asyncio.sleep(10)
+
+    exp = _exporter(hanging_writer)
+    exp.add(_point(1))
+    await exp.stop(0.05)
+    assert exp.queue_size == 1
+    assert "could not be written before stopping" in caplog.text
+
+
+async def test_unexpected_error_drops_the_batch(caplog) -> None:
+    """A bug in the write path drops the batch instead of retrying forever."""
+    writer = FakeWriter()
+    writer.fail_with = [RuntimeError("bug")]
+    exp = _exporter(writer)
+    exp.start()
+    exp.add(_point(1))
+    await _until(lambda: exp.stats.dropped_invalid)
+    exp.add(_point(2))
+    await _until(lambda: writer.batches)
+    await exp.stop(1)
+    assert exp.stats.dropped_invalid == 1
+    assert writer.batches == [[2]]
+    assert "unexpected error, dropped 1 points" in caplog.text

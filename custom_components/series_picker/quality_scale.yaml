@@ -4,7 +4,7 @@
 # statuses below are a self-assessment, checked with the ha-quality-scale-verify
 # skill (.claude/skills/ha-quality-scale-verify). Coverage numbers were measured
 # on 2026-12-07 with `pytest --cov=custom_components.series_picker`.
-# Bronze: all rules done or exempt (checked 2026-12-07).
+# Bronze and Silver: all rules done or exempt (checked 2026-12-07).
 rules:
   # Bronze
   action-setup:
@@ -75,8 +75,9 @@ rules:
   parallel-updates: done
   reauthentication-flow: done
   test-coverage:
-    status: todo
-    comment: backends/base.py is at 94.9% (37/39, lines 73 and 93); all other modules are above 95%.
+    status: done
+    comment: >-
+      Every module above 95% (lowest: issues.py 21/22, 95.5%); total 99%.
 
   # Gold
   devices: done
