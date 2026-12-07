@@ -197,3 +197,26 @@ async def test_auth_error_reported_once_per_streak() -> None:
     assert calls == [1, 1]
     assert exp.take_queue() == [_point(1)]
     assert exp.queue_size == 0
+
+
+async def test_stop_during_write_keeps_the_batch() -> None:
+    """A batch whose request is cancelled by stop() is written by the final flush."""
+    calls: list[list[float]] = []
+    started = asyncio.Event()
+
+    async def writer(points) -> None:
+        calls.append([p.fields["i"] for p in points])
+        if len(calls) == 1:
+            started.set()
+            await asyncio.sleep(10)  # hangs until cancelled
+
+    exp = _exporter(writer, batch_timeout=0.01)
+    exp.start()
+    exp.add(_point(0))
+    exp.add(_point(1))
+    await asyncio.wait_for(started.wait(), 2)
+    exp.add(_point(2))
+    await exp.stop(1)
+    assert calls == [[0, 1], [0, 1, 2]]
+    assert exp.queue_size == 0
+    assert exp.stats.written == 3

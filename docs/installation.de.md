@@ -249,6 +249,13 @@ geschrieben wird:
 | Zeit der letzten Zustandsänderung, mit `_startup` markiert | `last_updated` des Zustands | `_startup=true` | Ergänzt eine Änderung, die rund um einen Neustart verloren ging, zum **richtigen** Zeitpunkt. Gibt es den Punkt schon (gleiche Zeit), wird er mit denselben Werten plus `_startup` überschrieben. |
 | Nicht schreiben | – | – | Beim Start nichts. Nur echte Änderungen (und Heartbeats) werden geschrieben. |
 
+Viele Entitäten haben beim Start der Integration noch keinen Wert (Zustand
+`unavailable` oder `unknown`, oder es gibt sie noch nicht). Bei ihnen kommt die
+Markierung stattdessen an ihren **ersten schreibbaren Zustand**, mit dessen
+eigener Zeit. Dieser Punkt ist auch eine echte Änderung; eine Zählung von
+Änderungen ohne `_heartbeat`-Punkte lässt also diesen einen Punkt pro Neustart
+aus.
+
 Entitäten, die **später** im laufenden Betrieb ausgewählt werden, bekommen immer
 den normalen Heartbeat-Startwert. `_startup` ist aus demselben Grund ein Feld
 und kein Tag wie `_heartbeat`: Ein Tag würde die Series aufteilen. Ein

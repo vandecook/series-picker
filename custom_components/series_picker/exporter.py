@@ -143,6 +143,11 @@ class Exporter:
         batch = [self._queue.popleft() for _ in range(count)]
         try:
             await self._write(batch)
+        except asyncio.CancelledError:
+            # Stopped while the request was running (shutdown or unload): keep
+            # the batch so the final flush can still write it.
+            self._requeue(batch)
+            raise
         except BackendInvalidDataError as err:
             self.stats.dropped_invalid += len(batch)
             _LOGGER.error("%s: dropped %d invalid points: %s", self._name, count, err)

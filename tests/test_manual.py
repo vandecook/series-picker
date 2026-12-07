@@ -137,7 +137,13 @@ async def test_manual_entity_is_written(
     hass.states.async_set("sensor.yaml", "2")
     hass.states.async_set("sensor.late", "3")
     await _flush(hass)
-    assert written.entities() == [("yaml", False), ("late", False)]
+    # The late entity's first state is its (delayed) snapshot.
+    assert written.entities() == [("yaml", False), ("late", True)]
+
+    written.clear()
+    hass.states.async_set("sensor.late", "4")
+    await _flush(hass)
+    assert written.entities() == [("late", False)]
 
 
 # --- options flow ----------------------------------------------------------
