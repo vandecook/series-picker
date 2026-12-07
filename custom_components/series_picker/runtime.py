@@ -94,6 +94,11 @@ class PickerRuntime:
         self._started = False
         self.tracked: dict[str, Mode] = {}
         self._last_write: dict[str, float] = {}  # entity_id -> self._clock()
+        # Entities whose snapshot is still due because they had no writable
+        # state yet (typically while Home Assistant starts). Their first
+        # writable state carries the snapshot marker instead.
+        # entity_id -> True for a `_startup` marker, False for `_heartbeat`.
+        self._snapshot_due: dict[str, bool] = {}
         self._clock = time.monotonic  # replaced in tests
         self._unsubs: list[Callable[[], None]] = []
         self._debouncer: Debouncer | None = None
@@ -176,23 +181,35 @@ class PickerRuntime:
         self.tracked = new
         for entity_id in removed:
             self._last_write.pop(entity_id, None)
+            self._snapshot_due.pop(entity_id, None)
         startup, self._started = not self._started, True
         if startup and self.startup_snapshot == STARTUP_SNAPSHOT_OFF:
             # No write now; the first heartbeat comes after a full interval.
             started_at = self._clock()
             self._last_write.update(dict.fromkeys(added, started_at))
             added = set()
+        use_startup_marker = (
+            startup and self.startup_snapshot == STARTUP_SNAPSHOT_LAST_UPDATED
+        )
         now = dt_util.utcnow()
         for entity_id in added:
-            if (state := self.hass.states.get(entity_id)) is None:
-                continue
-            if startup and self.startup_snapshot == STARTUP_SNAPSHOT_LAST_UPDATED:
+            state = self.hass.states.get(entity_id)
+            if state is None:
+                written = False
+            elif use_startup_marker:
                 # Same timestamp as the change point the state came from, so an
                 # existing point is overwritten with the same values (plus the
                 # marker) and a missing one is filled in at the right time.
-                self._write(state, state.last_updated, heartbeat=False, startup=True)
+                written = self._write(
+                    state, state.last_updated, heartbeat=False, startup=True
+                )
             else:
-                self._write(state, now, heartbeat=True)
+                written = self._write(state, now, heartbeat=True)
+            if not written:
+                # No state yet, or unknown/unavailable: when Home Assistant
+                # starts, most entities are not ready when this runs. Mark the
+                # first writable state instead of dropping the snapshot.
+                self._snapshot_due[entity_id] = use_startup_marker
         if added or removed:
             _LOGGER.debug(
                 "Selection: %d entities (+%d, -%d)", len(new), len(added), len(removed)
@@ -202,7 +219,15 @@ class PickerRuntime:
     @callback
     def _async_state_changed(self, event: Event[EventStateChangedData]) -> None:
         if (state := event.data["new_state"]) is not None:
-            self._write(state, event.time_fired, heartbeat=False)
+            entity_id = state.entity_id
+            if entity_id in self._snapshot_due:
+                startup = self._snapshot_due[entity_id]
+                if self._write(
+                    state, event.time_fired, heartbeat=not startup, startup=startup
+                ):
+                    del self._snapshot_due[entity_id]
+            else:
+                self._write(state, event.time_fired, heartbeat=False)
         if (
             event.data["entity_id"] in self._manual
             and (state is None or event.data["old_state"] is None)
@@ -221,8 +246,10 @@ class PickerRuntime:
             last = self._last_write.get(entity_id)
             if last is not None and last > threshold:
                 continue
-            if (state := self.hass.states.get(entity_id)) is not None:
-                self._write(state, now, heartbeat=True)
+            if (state := self.hass.states.get(entity_id)) is not None and self._write(
+                state, now, heartbeat=True
+            ):
+                self._snapshot_due.pop(entity_id, None)
 
     @callback
     def _write(
@@ -232,7 +259,8 @@ class PickerRuntime:
         *,
         heartbeat: bool,
         startup: bool = False,
-    ) -> None:
+    ) -> bool:
+        """Queue a point for the state. Return False if the state is not written."""
         point = state_to_point(
             state.entity_id,
             state.state,
@@ -243,6 +271,8 @@ class PickerRuntime:
             startup=startup,
             number=_number(state),
         )
-        if point is not None:
-            self.exporter.add(point)
-            self._last_write[state.entity_id] = self._clock()
+        if point is None:
+            return False
+        self.exporter.add(point)
+        self._last_write[state.entity_id] = self._clock()
+        return True

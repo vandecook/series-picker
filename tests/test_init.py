@@ -6,6 +6,10 @@ from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import (
+    EVENT_HOMEASSISTANT_FINAL_WRITE,
+    EVENT_HOMEASSISTANT_STOP,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
     area_registry as ar,
@@ -424,3 +428,98 @@ async def test_two_instances(hass: HomeAssistant, written: Written, labels) -> N
     assert await hass.config_entries.async_setup(second.entry_id)
     assert set(first.runtime_data.runtime.tracked) == {"sensor.a"}
     assert set(second.runtime_data.runtime.tracked) == {"sensor.b"}
+
+
+async def test_startup_snapshot_waits_for_a_writable_state(
+    hass: HomeAssistant, written: Written, labels
+) -> None:
+    """At start, entities are often not ready: their first writable state is marked."""
+    reg = er.async_get(hass)
+    reg.async_update_entity(_entity(hass, "late").entity_id, labels={labels[0]})
+    reg.async_update_entity(_entity(hass, "missing").entity_id, labels={labels[0]})
+    hass.states.async_set("sensor.late", "unavailable")
+
+    await _setup(hass, labels)
+    await _flush(hass)
+    assert written.points == []
+
+    hass.states.async_set("sensor.late", "unknown")
+    await _flush(hass)
+    assert written.points == []
+
+    hass.states.async_set("sensor.late", "5")
+    hass.states.async_set("sensor.missing", "7")
+    await _flush(hass)
+    assert sorted(written.entities()) == [("late", True), ("missing", True)]
+
+    # Only the first writable state carries the marker.
+    written.clear()
+    hass.states.async_set("sensor.late", "6")
+    await _flush(hass)
+    assert written.entities() == [("late", False)]
+
+
+async def test_startup_snapshot_last_updated_waits_for_a_writable_state(
+    hass: HomeAssistant, written: Written, labels
+) -> None:
+    """Option "last_updated": the first writable state gets the _startup marker."""
+    reg = er.async_get(hass)
+    reg.async_update_entity(_entity(hass, "a").entity_id, labels={labels[1]})
+    hass.states.async_set("sensor.a", "unavailable")
+
+    await _setup(hass, labels, startup_snapshot="last_updated")
+    await _flush(hass)
+    assert written.points == []
+
+    hass.states.async_set("sensor.a", "3")
+    await _flush(hass)
+    assert len(written.points) == 1
+    assert written.points[0].fields["_startup"] is True
+    assert "_heartbeat" not in written.points[0].fields
+
+
+async def test_snapshot_due_is_dropped_with_the_selection(
+    hass: HomeAssistant, written: Written, labels
+) -> None:
+    """An entity removed from the selection before it was ready is not marked later."""
+    reg = er.async_get(hass)
+    a = _entity(hass, "a")
+    reg.async_update_entity(a.entity_id, labels={labels[0]})
+    hass.states.async_set("sensor.a", "unavailable")
+    await _setup(hass, labels)
+
+    reg.async_update_entity(a.entity_id, labels=set())
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+    reg.async_update_entity(a.entity_id, labels={labels[0]})
+    hass.states.async_set("sensor.a", "1")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=4))
+    await _flush(hass)
+    # Selected again with a writable state: one normal snapshot, nothing twice.
+    assert written.entities() == [("a", True)]
+
+
+async def test_shutdown_keeps_writing_during_the_stop_stage(
+    hass: HomeAssistant, written: Written, labels
+) -> None:
+    """Changes during the stop stage are written; the flush runs at final write."""
+    reg = er.async_get(hass)
+    reg.async_update_entity(_entity(hass, "a").entity_id, labels={labels[0]})
+    hass.states.async_set("sensor.a", "1")
+    await _setup(hass, labels)
+    await _flush(hass)
+    written.clear()
+
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    hass.states.async_set("sensor.a", "2")
+    await hass.async_block_till_done()
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
+    await hass.async_block_till_done()
+    assert [p.fields["value"] for p in written.points] == [2.0]
+
+    # Stopped after the flush: later changes are not queued any more.
+    hass.states.async_set("sensor.a", "3")
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert entry.runtime_data.exporter.queue_size == 0

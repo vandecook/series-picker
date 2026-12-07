@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
@@ -91,12 +91,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: PickerConfigEntry) -> bo
     runtime.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    async def _async_on_stop(_event: Event) -> None:
+    async def _async_on_final_write(_event: Event) -> None:
+        # Not on EVENT_HOMEASSISTANT_STOP: states keep changing during the stop
+        # stage (the core integration and the recorder still record them). The
+        # final write stage comes after it, and the shared HTTP session is only
+        # closed in the close stage after that.
         runtime.async_stop()
         await exporter.stop(SHUTDOWN_FLUSH_TIMEOUT)
 
     entry.async_on_unload(
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_on_stop)
+        hass.bus.async_listen_once(
+            EVENT_HOMEASSISTANT_FINAL_WRITE, _async_on_final_write
+        )
     )
     entry.async_on_unload(entry.add_update_listener(_async_reload))
 

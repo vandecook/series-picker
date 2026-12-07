@@ -74,7 +74,7 @@ Source: Home Assistant Core `homeassistant/components/influxdb/__init__.py` and 
 - Writing: POST to `/api/v2/write?org=&bucket=&precision=us` with `Authorization: Token ...`, line protocol body, 204 = success. Log a failure once, then at debug level; log recovery.
 - Line protocol escaping: measurement escapes `,` and space; tag keys/values escape `,` `=` and space; string field values escape `\` and `"` and newlines. Skip NaN/inf.
 - Float values via `state_as_number` from `homeassistant.helpers.state`; non-numeric states as a string field.
-- Flush on shutdown (`EVENT_HOMEASSISTANT_STOP`) and on unload.
+- Flush on shutdown (`EVENT_HOMEASSISTANT_FINAL_WRITE`, not `_STOP`: states still change during the stop stage) and on unload.
 - The setup check should validate token, org and bucket for real (a plain `/health` check is not enough).
 - Home Assistant APIs change between versions: check names and signatures (`runtime_data`, `OptionsFlow`, label selector, registry event constants) against the current docs before relying on them.
 

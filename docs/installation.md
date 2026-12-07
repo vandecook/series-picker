@@ -238,6 +238,12 @@ selected entity when Home Assistant starts or the integration is reloaded:
 | Time of the last state change, marked with `_startup` | the state's `last_updated` | `_startup=true` | Fills a change that was lost around a restart at the **right** time. If the point already exists (same time), it is overwritten with the same values plus `_startup`. |
 | Do not write | – | – | Nothing at start. Only real changes (and heartbeats) are written. |
 
+Many entities have no value yet when the integration starts (their state is
+`unavailable` or `unknown`, or they do not exist yet). For them the marker
+goes on their **first writable state** instead, with that state's own time.
+That point is also a real change, so a count of changes that leaves out
+`_heartbeat` points misses this one point per restart.
+
 Entities that become selected **later**, while the integration runs, always
 get the normal heartbeat snapshot. `_startup` is a field, not a tag, for the
 same reason as `_heartbeat`: a tag would split the series. A `_startup` point

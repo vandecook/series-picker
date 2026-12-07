@@ -5,6 +5,15 @@
 - Quality scale self-assessment (`quality_scale.yaml`) and the
   `ha-quality-scale-verify` Claude Code skill, adapted from Home Assistant
   Core.
+- Fix: no snapshot was written after a Home Assistant restart when an
+  entity had no value yet (`unavailable`, `unknown` or not created yet),
+  which is the normal case at start. The marker now goes on the entity's
+  first writable state. Found in the live data of a running test setup.
+- Fix: on shutdown, state changes during Home Assistant's stop stage were
+  not written (the core integration does write them). Series Picker now
+  keeps writing until the final write stage and flushes then.
+- Fix: a batch whose request was still running when the integration stopped
+  was lost; it is now put back and written by the final flush.
 
 ## 0.2.0 (2026-11-24)
 
