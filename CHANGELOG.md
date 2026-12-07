@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-07)
+
+No upgrade steps: update and restart Home Assistant; settings stay.
 
 - Quality scale self-assessment (`quality_scale.yaml`) and the
   `ha-quality-scale-verify` Claude Code skill, adapted from Home Assistant
   Core.
   Bronze and Silver rules are met (self-assessment; custom integrations
   get no official tier).
+- Every field in the setup and options forms has a short description.
+- More tests: every config flow error recovers to the end of its flow;
+  test coverage is above 95% for every module.
 - Fix: no snapshot was written after a Home Assistant restart when an
   entity had no value yet (`unavailable`, `unknown` or not created yet),
   which is the normal case at start. The marker now goes on the entity's

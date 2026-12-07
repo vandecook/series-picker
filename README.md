@@ -5,6 +5,11 @@
 
 # Series Picker
 
+[![Tests](https://github.com/vandecook/series-picker/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/vandecook/series-picker/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/vandecook/series-picker)](https://github.com/vandecook/series-picker/releases)
+[![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![License: MIT](https://img.shields.io/github/license/vandecook/series-picker)](LICENSE)
+
 **English** · [Deutsch](README.de.md) · [Installation guide](docs/installation.md) · [Roadmap](ROADMAP.en.md)
 
 Write selected Home Assistant entities to InfluxDB®, chosen with **labels**.
@@ -16,14 +21,16 @@ write are set in YAML, and every change needs a restart of Home Assistant.
 Series Picker removes these restarts: you pick entities with labels or a list
 in the UI, and the change applies at once.
 
-> **Status: v0.2, early version.** Covered by automated tests. Version 0.1 was
-> tested in one real installation, where the points matched those of the core
-> integration; the changes in 0.2 (new name, changing the connection, manual
-> list, overview, diagnostic sensors, several labels per field) are covered by
-> tests but not yet tested in a real installation. The code is largely
-> AI-generated (Claude by Anthropic) and not thoroughly reviewed. It handles
-> your InfluxDB token, so review it and start with a test bucket. Bug reports
-> and test results are very welcome.
+> **Status: v0.3, early version.** Covered by automated tests (above 95% of
+> the code of every module). A pre-release of 0.2 ran for two weeks in one
+> real installation next to the core integration, with two entities: the
+> points matched those of the core integration in count, values and schema.
+> That run also found the two bugs fixed in 0.3 (no snapshot after a restart,
+> points missing at shutdown); the fixes are covered by tests but not yet
+> tested in a real installation. The code is largely AI-generated (Claude by
+> Anthropic) and not thoroughly reviewed. It handles your InfluxDB token, so
+> review it and start with a test bucket. Bug reports and test results are
+> very welcome.
 
 ## Features
 
@@ -113,8 +120,9 @@ runs them in a container on every pull request. Schema details:
 Quality scale: a self-assessment against Home Assistant's
 [integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
 is in
-[quality_scale.yaml](custom_components/series_picker/quality_scale.yaml).
-With Claude Code, the `ha-quality-scale-verify` skill (in `.claude/skills/`,
+[quality_scale.yaml](custom_components/series_picker/quality_scale.yaml):
+all Bronze and Silver rules are met. This is not an official tier; Home
+Assistant does not rate custom integrations. With Claude Code, the `ha-quality-scale-verify` skill (in `.claude/skills/`,
 adapted from Home Assistant Core) checks single rules or a whole tier.
 
 Contributions are welcome: tests against your own setup, backends,
