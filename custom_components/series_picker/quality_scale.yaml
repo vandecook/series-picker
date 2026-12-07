@@ -4,6 +4,7 @@
 # statuses below are a self-assessment, checked with the ha-quality-scale-verify
 # skill (.claude/skills/ha-quality-scale-verify). Coverage numbers were measured
 # on 2026-12-07 with `pytest --cov=custom_components.series_picker`.
+# Bronze: all rules done or exempt (checked 2026-12-07).
 rules:
   # Bronze
   action-setup:
@@ -15,17 +16,23 @@ rules:
       Data is pushed (state change events). Only the diagnostic sensors poll,
       every 30 s, and they read values from memory.
   brands:
-    status: todo
+    status: done
     comment: >-
-      Icons ship in custom_components/series_picker/brand; not submitted to the
-      home-assistant/brands repository.
+      Icons (light and dark, 256 and 512 px) ship in
+      custom_components/series_picker/brand, as custom integrations do since
+      Home Assistant 2026.3 (the brands repository folder for custom
+      integrations is legacy).
   common-modules:
     status: done
     comment: No coordinator; one platform (sensor). Shared code lives in runtime.py.
   config-flow-test-coverage:
-    status: todo
-    comment: config_flow.py is at 99%, lines 193 and 279 are not covered.
-  config-flow: done
+    status: done
+    comment: >-
+      config_flow.py at 100% (208/208). Every error recovers to the end of its
+      flow (tests/test_config_flow_recovery.py, reauth in test_config_flow.py).
+  config-flow:
+    status: done
+    comment: Every config and options field has a data_description.
   dependency-transparency:
     status: exempt
     comment: No third-party requirements; HTTP goes through Home Assistant's aiohttp session.
