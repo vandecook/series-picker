@@ -10,7 +10,7 @@
 [![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![License: MIT](https://img.shields.io/github/license/vandecook/series-picker)](LICENSE)
 
-**English** · [Deutsch](README.de.md) · [Installation guide](docs/installation.md) · [Roadmap](ROADMAP.en.md)
+**English** · [Deutsch](README.de.md) · [Installation guide](docs/installation.md) · [Roadmap](ROADMAP.en.md) · [Alternative: entity_globs](docs/comparison-entity-globs.md)
 
 Write selected Home Assistant entities to InfluxDB®, chosen with **labels**.
 Changes take effect immediately, **without restarting Home Assistant**.
