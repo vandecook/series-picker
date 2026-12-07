@@ -6,6 +6,9 @@
         "description": "Wähle die Version des InfluxDB-Servers, in den geschrieben wird.",
         "data": {
           "backend": "Version"
+        },
+        "data_description": {
+          "backend": "Hauptversion deines InfluxDB-Servers. Vorerst gibt es nur 2.x."
         }
       },
       "connection": {
@@ -17,6 +20,13 @@
           "bucket": "Bucket",
           "token": "API-Token",
           "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse des Servers mit Port, zum Beispiel http://192.168.1.10:8086.",
+          "organization": "Name der Organisation, der der Bucket gehört.",
+          "bucket": "Bucket, in den geschrieben wird.",
+          "token": "API-Token mit Schreibrecht für den Bucket.",
+          "verify_ssl": "Nur bei HTTPS-Servern mit selbst signiertem Zertifikat ausschalten."
         }
       },
       "selection": {
@@ -30,6 +40,10 @@
           "startup_snapshot": "Startwert beim Start von Home Assistant"
         },
         "data_description": {
+          "label_change": "Entitäten mit einem dieser Labels werden bei jeder Zustandsänderung geschrieben.",
+          "label_heartbeat": "Entitäten mit einem dieser Labels werden bei Änderung geschrieben und erneut, wenn im Heartbeat-Intervall nichts geschrieben wurde.",
+          "heartbeat_interval": "Minuten ohne Schreibvorgang, nach denen eine Heartbeat-Entität erneut geschrieben wird.",
+          "inherit_labels": "Auch Entitäten auswählen, deren Gerät oder Bereich eines der Labels trägt.",
           "startup_snapshot": "Was beim Start von Home Assistant oder beim Neuladen der Integration für jede ausgewählte Entität geschrieben wird."
         }
       },
@@ -70,7 +84,11 @@
           "verify_ssl": "SSL-Zertifikat prüfen"
         },
         "data_description": {
-          "token": "Leer: bisheriges Token behalten."
+          "url": "Adresse des Servers mit Port, zum Beispiel http://192.168.1.10:8086.",
+          "organization": "Name der Organisation, der der Bucket gehört.",
+          "bucket": "Bucket, in den geschrieben wird.",
+          "token": "Leer: bisheriges Token behalten.",
+          "verify_ssl": "Nur bei HTTPS-Servern mit selbst signiertem Zertifikat ausschalten."
         }
       },
       "reauth_confirm": {
@@ -78,6 +96,9 @@
         "description": "Der Server hat das Token von {title} abgelehnt. Gib ein Token mit Schreibrechten auf den Bucket ein.",
         "data": {
           "token": "API-Token"
+        },
+        "data_description": {
+          "token": "API-Token mit Schreibrecht für den Bucket."
         }
       }
     },
@@ -121,6 +142,10 @@
           "startup_snapshot": "Startwert beim Start von Home Assistant"
         },
         "data_description": {
+          "label_change": "Entitäten mit einem dieser Labels werden bei jeder Zustandsänderung geschrieben.",
+          "label_heartbeat": "Entitäten mit einem dieser Labels werden bei Änderung geschrieben und erneut, wenn im Heartbeat-Intervall nichts geschrieben wurde.",
+          "heartbeat_interval": "Minuten ohne Schreibvorgang, nach denen eine Heartbeat-Entität erneut geschrieben wird.",
+          "inherit_labels": "Auch Entitäten auswählen, deren Gerät oder Bereich eines der Labels trägt.",
           "startup_snapshot": "Was beim Start von Home Assistant oder beim Neuladen der Integration für jede ausgewählte Entität geschrieben wird."
         }
       },
@@ -131,6 +156,11 @@
           "manual_change": "Bei Änderung schreiben",
           "manual_heartbeat": "Bei Änderung und Heartbeat schreiben",
           "remove_missing": "Nicht mehr vorhandene Einträge entfernen"
+        },
+        "data_description": {
+          "manual_change": "Entitäten, die bei jeder Zustandsänderung geschrieben werden.",
+          "manual_heartbeat": "Entitäten, die bei Änderung und erneut nach dem Heartbeat-Intervall geschrieben werden.",
+          "remove_missing": "Entfernt die oben als nicht mehr vorhanden aufgeführten Einträge."
         }
       },
       "overview": {
