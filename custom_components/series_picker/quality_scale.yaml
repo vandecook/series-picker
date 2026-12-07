@@ -1,0 +1,112 @@
+# Integration quality scale self-assessment.
+# Rules: https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
+# This is a custom integration, so no tier is declared in manifest.json. The
+# statuses below are a self-assessment, checked with the ha-quality-scale-verify
+# skill (.claude/skills/ha-quality-scale-verify). Coverage numbers were measured
+# on 2026-12-07 with `pytest --cov=custom_components.series_picker`.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration registers no service actions.
+  appropriate-polling:
+    status: done
+    comment: >-
+      Data is pushed (state change events). Only the diagnostic sensors poll,
+      every 30 s, and they read values from memory.
+  brands:
+    status: todo
+    comment: >-
+      Icons ship in custom_components/series_picker/brand; not submitted to the
+      home-assistant/brands repository.
+  common-modules:
+    status: done
+    comment: No coordinator; one platform (sensor). Shared code lives in runtime.py.
+  config-flow-test-coverage:
+    status: todo
+    comment: config_flow.py is at 99%, lines 193 and 279 are not covered.
+  config-flow: done
+  dependency-transparency:
+    status: exempt
+    comment: No third-party requirements; HTTP goes through Home Assistant's aiohttp session.
+  docs-actions:
+    status: exempt
+    comment: The integration registers no service actions.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers.
+  entity-event-setup:
+    status: exempt
+    comment: The diagnostic sensors subscribe to no events.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration registers no service actions.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: exempt
+    comment: >-
+      The diagnostic sensors read in-memory values of the running entry; they
+      exist only while the entry is loaded.
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: todo
+    comment: backends/base.py is at 94.9% (37/39, lines 73 and 93); all other modules are above 95%.
+
+  # Gold
+  devices: done
+  diagnostics: todo
+  discovery-update-info:
+    status: exempt
+    comment: InfluxDB servers cannot be discovered.
+  discovery:
+    status: exempt
+    comment: InfluxDB servers cannot be discovered.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: exempt
+    comment: A service integration; it supports no devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: One service device per config entry, created with the entry.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: todo
+  entity-translations: done
+  exception-translations: todo
+  icon-translations: todo
+  reconfiguration-flow: done
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: The only device belongs to the config entry and is removed with it.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No third-party library.
+  inject-websession: done
+  strict-typing: todo

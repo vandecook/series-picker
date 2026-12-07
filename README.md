@@ -110,6 +110,13 @@ Tests against a real InfluxDB 2 run when `INFLUXDB_V2_URL`,
 runs them in a container on every pull request. Schema details:
 [docs/core-schema-audit.md](docs/core-schema-audit.md).
 
+Quality scale: a self-assessment against Home Assistant's
+[integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
+is in
+[quality_scale.yaml](custom_components/series_picker/quality_scale.yaml).
+With Claude Code, the `ha-quality-scale-verify` skill (in `.claude/skills/`,
+adapted from Home Assistant Core) checks single rules or a whole tier.
+
 Contributions are welcome: tests against your own setup, backends,
 translations. Please open an issue before larger changes. Use InfluxData
 product names descriptively only.
