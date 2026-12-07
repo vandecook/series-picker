@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Quality scale self-assessment (`quality_scale.yaml`) and the
+  `ha-quality-scale-verify` Claude Code skill, adapted from Home Assistant
+  Core.
+- Every setup and options field now has a short explanation below it.
+
 ## 0.2.0 (2026-11-24)
 
 **Upgrade note:** the project was renamed from Influx Picker to Series Picker

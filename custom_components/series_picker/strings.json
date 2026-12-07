@@ -6,6 +6,9 @@
         "description": "Choose the version of the InfluxDB server to write to.",
         "data": {
           "backend": "Version"
+        },
+        "data_description": {
+          "backend": "Major version of your InfluxDB server. Only 2.x is available for now."
         }
       },
       "connection": {
@@ -17,6 +20,13 @@
           "bucket": "Bucket",
           "token": "API token",
           "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of the server including port, for example http://192.168.1.10:8086.",
+          "organization": "Name of the organization that owns the bucket.",
+          "bucket": "Bucket the data is written to.",
+          "token": "API token with write permission for the bucket.",
+          "verify_ssl": "Turn off only for HTTPS servers with a self-signed certificate."
         }
       },
       "selection": {
@@ -30,6 +40,10 @@
           "startup_snapshot": "Snapshot when Home Assistant starts"
         },
         "data_description": {
+          "label_change": "Entities with one of these labels are written whenever their state changes.",
+          "label_heartbeat": "Entities with one of these labels are written on change and again after the heartbeat interval without a write.",
+          "heartbeat_interval": "Minutes without a write after which a heartbeat entity is written again.",
+          "inherit_labels": "Also select entities whose device or area carries one of the labels.",
           "startup_snapshot": "What is written for every selected entity when Home Assistant starts or the integration is reloaded."
         }
       },
@@ -70,7 +84,11 @@
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
-          "token": "Empty: keep the current token."
+          "url": "Address of the server including port, for example http://192.168.1.10:8086.",
+          "organization": "Name of the organization that owns the bucket.",
+          "bucket": "Bucket the data is written to.",
+          "token": "Empty: keep the current token.",
+          "verify_ssl": "Turn off only for HTTPS servers with a self-signed certificate."
         }
       },
       "reauth_confirm": {
@@ -78,6 +96,9 @@
         "description": "The server rejected the token of {title}. Enter a token with write permission for the bucket.",
         "data": {
           "token": "API token"
+        },
+        "data_description": {
+          "token": "API token with write permission for the bucket."
         }
       }
     },
@@ -121,6 +142,10 @@
           "startup_snapshot": "Snapshot when Home Assistant starts"
         },
         "data_description": {
+          "label_change": "Entities with one of these labels are written whenever their state changes.",
+          "label_heartbeat": "Entities with one of these labels are written on change and again after the heartbeat interval without a write.",
+          "heartbeat_interval": "Minutes without a write after which a heartbeat entity is written again.",
+          "inherit_labels": "Also select entities whose device or area carries one of the labels.",
           "startup_snapshot": "What is written for every selected entity when Home Assistant starts or the integration is reloaded."
         }
       },
@@ -131,6 +156,11 @@
           "manual_change": "Write on change",
           "manual_heartbeat": "Write on change and heartbeat",
           "remove_missing": "Remove entries that no longer exist"
+        },
+        "data_description": {
+          "manual_change": "Entities written whenever their state changes.",
+          "manual_heartbeat": "Entities written on change and again after the heartbeat interval.",
+          "remove_missing": "Removes the entries listed above as no longer existing."
         }
       },
       "overview": {
